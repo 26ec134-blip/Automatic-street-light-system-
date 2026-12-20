@@ -1,0 +1,265 @@
+
+/*
+====================================================
+ PROJECT TITLE: SMART AUTOMATIC STREET LIGHT SYSTEM
+
+ CONTROLLER : Arduino UNO
+ SENSOR     : LDR (Light Dependent Resistor)
+ OUTPUT     : LED Street Lights
+
+ DESCRIPTION:
+ This project automatically controls street lights
+ based on surrounding light intensity.
+
+ During daytime, the lights remain OFF.
+ During nighttime, the lights turn ON automatically.
+
+ FEATURES:
+ 1. Automatic light detection
+ 2. Multiple LED control
+ 3. Light intensity monitoring
+ 4. Sensor averaging
+ 5. Automatic ON/OFF operation
+ 6. Serial Monitor status display
+====================================================
+*/
+
+// PIN CONFIGURATION
+
+const int LDR_PIN = A0;
+
+const int LED1 = 3;
+const int LED2 = 4;
+const int LED3 = 5;
+const int LED4 = 6;
+const int LED5 = 7;
+
+// SYSTEM SETTINGS
+
+const int TOTAL_READINGS = 10;
+
+const int DARK_THRESHOLD = 350;
+const int BRIGHT_THRESHOLD = 450;
+
+// SYSTEM VARIABLES
+
+int lightValue = 0;
+int averageValue = 0;
+
+int readings[TOTAL_READINGS];
+
+bool streetLightStatus = false;
+
+// LED PIN ARRAY
+
+const int streetLights[] = {
+  LED1, LED2, LED3, LED4, LED5
+};
+
+const int NUMBER_OF_LIGHTS = 5;
+
+// FUNCTION DECLARATIONS
+
+void initializeSystem();
+int readLightIntensity();
+void controlStreetLights(int intensity);
+void turnLightsON();
+void turnLightsOFF();
+void displayStatus(int intensity);
+void displaySystemInformation();
+
+// SETUP FUNCTION
+
+void setup() {
+
+  Serial.begin(9600);
+
+  pinMode(LDR_PIN, INPUT);
+
+  for (int i = 0; i < NUMBER_OF_LIGHTS; i++) {
+    pinMode(streetLights[i], OUTPUT);
+  }
+
+  initializeSystem();
+
+}
+
+// MAIN LOOP
+
+void loop() {
+
+  Serial.println();
+  Serial.println("================================");
+  Serial.println(" SMART STREET LIGHT MONITORING");
+  Serial.println("================================");
+
+  // Read surrounding light intensity
+
+  averageValue = readLightIntensity();
+
+  // Control lights automatically
+
+  controlStreetLights(averageValue);
+
+  // Display system information
+
+  displayStatus(averageValue);
+
+  delay(1000);
+
+}
+
+// INITIALIZE SYSTEM
+
+void initializeSystem() {
+
+  turnLightsOFF();
+
+  Serial.println();
+  Serial.println("SYSTEM INITIALIZATION");
+  Serial.println("-------------------------------");
+
+  Serial.println("Arduino Started Successfully");
+
+  displaySystemInformation();
+
+  delay(2000);
+
+}
+
+// READ LIGHT INTENSITY
+
+int readLightIntensity() {
+
+  long total = 0;
+
+  Serial.println("Reading LDR Sensor...");
+
+  for (int i = 0; i < TOTAL_READINGS; i++) {
+
+    readings[i] = analogRead(LDR_PIN);
+
+    total += readings[i];
+
+    Serial.print("Reading ");
+    Serial.print(i + 1);
+    Serial.print(" : ");
+
+    Serial.println(readings[i]);
+
+    delay(50);
+
+  }
+
+  int average = total / TOTAL_READINGS;
+
+  return average;
+
+}
+
+// CONTROL STREET LIGHTS
+
+void controlStreetLights(int intensity) {
+
+  // Low sensor value means darkness
+  // for the standard voltage-divider wiring.
+
+  if (intensity < DARK_THRESHOLD) {
+
+    turnLightsON();
+
+  }
+
+  else if (intensity > BRIGHT_THRESHOLD) {
+
+    turnLightsOFF();
+
+  }
+
+  // Between thresholds, retain previous state.
+
+}
+
+// TURN LIGHTS ON
+
+void turnLightsON() {
+
+  for (int i = 0; i < NUMBER_OF_LIGHTS; i++) {
+
+    digitalWrite(streetLights[i], HIGH);
+
+  }
+
+  streetLightStatus = true;
+
+}
+
+// TURN LIGHTS OFF
+
+void turnLightsOFF() {
+
+  for (int i = 0; i < NUMBER_OF_LIGHTS; i++) {
+
+    digitalWrite(streetLights[i], LOW);
+
+  }
+
+  streetLightStatus = false;
+
+}
+
+// DISPLAY STATUS
+
+void displayStatus(int intensity) {
+
+  Serial.println();
+  Serial.println("SYSTEM STATUS");
+  Serial.println("-------------------------------");
+
+  Serial.print("Average Light Intensity: ");
+
+  Serial.println(intensity);
+
+  if (streetLightStatus == true) {
+
+    Serial.println("ENVIRONMENT: DARK");
+
+    Serial.println("STREET LIGHTS: ON");
+
+    Serial.println("ENERGY MODE: NIGHT");
+
+  }
+
+  else {
+
+    Serial.println("ENVIRONMENT: BRIGHT");
+
+    Serial.println("STREET LIGHTS: OFF");
+
+    Serial.println("ENERGY MODE: DAY");
+
+  }
+
+  Serial.println("-------------------------------");
+
+}
+
+// DISPLAY CONFIGURATION
+
+void displaySystemInformation() {
+
+  Serial.println("LDR SENSOR PIN: A0");
+
+  Serial.println("NUMBER OF STREET LIGHTS: 5");
+
+  Serial.print("DARK THRESHOLD: ");
+
+  Serial.println(DARK_THRESHOLD);
+
+  Serial.print("BRIGHT THRESHOLD: ");
+
+  Serial.println(BRIGHT_THRESHOLD);
+
+  Serial.println("SYSTEM READY");
+
+}
